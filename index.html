@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام اجازات موظفي فرع غدامس</title>
+  
+  <!-- استيراد خط Tajawal / Cairo لدقة عرض النصوص العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- مكتبة Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0d7a6f',
+              dark: '#095c53',
+              light: '#e6f4f1',
+              mint: '#ecfdf5',
+              mintBorder: '#a7f3d0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* تنسيقات أساسية وتأثيرات ناعمة مطابقة للتصميم */
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f3f6f8;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card-shadow {
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035);
+    }
+
+    .btn-teal-shadow {
+      box-shadow: 0 4px 12px rgba(13, 122, 111, 0.22);
+    }
+
+    /* حركة دوران أيقونة التحديث */
+    @keyframes spinOnce {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-spin-once {
+      animation: spinOnce 0.6s ease-in-out;
+    }
+
+    /* حركة ظهور النوافذ المنبثقة */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* شريط التمرير المخصص للجدول في الشاشات الصغيرة */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- حاوية التطبيق الرئيسية -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+
+    <!-- ==================== 1. الترويسة العلوية (Header) ==================== -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-7">
+      
+      <!-- الجانب الأيمن: الشعار والعنوان -->
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl bg-[#0d7a6f] flex items-center justify-center text-white shrink-0 shadow-sm">
+          <!-- أيقونة التقويم مع علامة صح -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 15l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#1e293b] tracking-tight leading-snug">
+            نظام اجازات موظفي فرع غدامس
+          </h1>
+          <p class="text-xs sm:text-sm text-[#64748b] mt-0.5 font-medium">
+            متابعة أرصدة الإجازات لموظفي فرع غدامس - يتم تحديث البيانات للجميع
+          </p>
+        </div>
+      </div>
+
+      <!-- الجانب الأيسر: حالة المدير وزر إضافة موظف -->
+      <div id="headerControls" class="flex flex-wrap items-center gap-3 self-start md:self-auto">
+        <!-- يتم تعبئتها ديناميكياً حسب حالة تسجيل دخول المدير -->
+      </div>
+    </header>
+
+    <!-- ==================== 2. بطاقات الإحصائيات الأربع (KPI Cards) ==================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-5">
+      
+      <!-- بطاقة 1: إجمالي الموظفين -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 card-shadow flex items-center justify-between transition hover:border-teal-200">
+        <div class="w-12 h-12 rounded-2xl bg-[#e6f7f4] text-[#0d7a6f] flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div class="text-left">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">إجمالي الموظفين</p>
+          <div class="flex items-baseline justify-end gap-1.5">
+            <span id="kpiTotalEmployees" class="text-2xl sm:text-3xl font-extrabold text-slate-800">5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة 2: إجمالي الأرصدة -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 card-shadow flex items-center justify-between relative overflow-hidden transition hover:border-blue-200">
+        <!-- شريط لوني جانبي خفيف مطابق للصورة -->
+        <span class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-blue-500"></span>
+        <div class="w-12 h-12 rounded-2xl bg-[#eff6ff] text-[#2563eb] flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+        </div>
+        <div class="text-left pl-2">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">إجمالي الأرصدة</p>
+          <div class="flex items-baseline justify-end gap-1.5">
+            <span class="text-xs font-medium text-slate-400">يوم</span>
+            <span id="kpiTotalBalance" class="text-2xl sm:text-3xl font-extrabold text-slate-800">123</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة 3: الإجازات المأخوذة -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 card-shadow flex items-center justify-between relative overflow-hidden transition hover:border-amber-200">
+        <span class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-amber-400"></span>
+        <div class="w-12 h-12 rounded-2xl bg-[#fef9c3]/70 text-[#d97706] flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 14" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          </svg>
+        </div>
+        <div class="text-left pl-2">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">الإجازات المأخوذة</p>
+          <div class="flex items-baseline justify-end gap-1.5">
+            <span class="text-xs font-medium text-slate-400">يوم</span>
+            <span id="kpiTakenDays" class="text-2xl sm:text-3xl font-extrabold text-slate-800">47</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- بطاقة 4: الرصيد المتبقي -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-100 card-shadow flex items-center justify-between relative overflow-hidden transition hover:border-emerald-200">
+        <span class="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-emerald-500"></span>
+        <div class="w-12 h-12 rounded-2xl bg-[#ecfdf5] text-[#059669] flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="text-left pl-2">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1">الرصيد المتبقي</p>
+          <div class="flex items-baseline justify-end gap-1.5">
+            <span class="text-xs font-medium text-slate-400">يوم</span>
+            <span id="kpiRemainingDays" class="text-2xl sm:text-3xl font-extrabold text-slate-800">76</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 3. شريط حالة البيانات والتحديث ==================== -->
+    <section class="bg-white rounded-2xl px-5 py-3.5 border border-slate-100 card-shadow flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+      <div class="flex flex-wrap items-center gap-2.5 text-sm">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-2 font-bold text-slate-700">
+          <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncStatusText">جاري الاتصال والمزامنة السحابية...</span>
+        </span>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <span id="lastUpdatedText" class="text-xs sm:text-sm text-slate-400 font-medium" dir="ltr">
+          آخر تحديث: --/--/---- --:--
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-auto">
+        <button
+          id="refreshBtn"
+          type="button"
+          onclick="handleRefresh()"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer"
+        >
+          <svg id="refreshIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>تحديث</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. جدول سجل الموظفين ==================== -->
+    <main class="bg-white rounded-2xl border border-slate-100 card-shadow overflow-hidden">
+      
+      <!-- ترويسة الجدول وشريط البحث -->
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">سجل الموظفين</h2>
+          <span id="employeeCountBadge" class="px-3 py-1 rounded-full bg-[#e6f7f4] text-[#0d7a6f] text-xs font-bold">
+            5 موظف
+          </span>
+        </div>
+
+        <!-- مربع البحث -->
+        <div class="relative w-full sm:w-72">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="ابحث باسم الموظف..."
+            oninput="renderTable()"
+            class="w-full bg-slate-50/80 hover:bg-slate-50 focus:bg-white text-sm text-slate-700 placeholder-slate-400 rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/15 pr-4 pl-10 py-2.5 outline-none transition"
+          />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- الجدول التفاعلي -->
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-right border-collapse min-w-[780px]">
+          <thead>
+            <tr class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-500">
+              <th class="py-3.5 px-6 text-right">الموظف</th>
+              <th class="py-3.5 px-4 text-center">الرصيد الإجمالي</th>
+              <th class="py-3.5 px-4 text-center">المأخوذة</th>
+              <th class="py-3.5 px-4 text-center">المتبقي</th>
+              <th class="py-3.5 px-5 text-center w-48">نسبة الاستخدام</th>
+              <th class="py-3.5 px-4 text-center">الحالة</th>
+              <th class="py-3.5 px-6 text-center">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="employeesTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- يتم توليد الصفوف بواسطة JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- رسالة في حال عدم وجود نتائج بحث -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <p class="text-slate-600 font-bold text-base">لا يوجد موظف مطابق لبحثك</p>
+        <p class="text-slate-400 text-xs mt-1">جرب البحث باسم آخر أو امسح نص البحث لعرض جميع الموظفين</p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
+
+  <!-- 1. نافذة تسجيل دخول المدير -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 modal-animate">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#e6f7f4] text-[#0d7a6f] flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">دخول وضع المدير</h3>
+            <p class="text-xs text-slate-500">أدخل الرقم السري لتفعيل صلاحيات الإضافة والتعديل</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('loginModal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="loginForm" onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">الرقم السري للمدير</label>
+          <div class="relative">
+            <input
+              id="adminPasswordInput"
+              type="password"
+              dir="ltr"
+              placeholder="••••••••"
+              required
+              class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-4 py-2.5 text-left font-mono text-base outline-none transition"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              title="إظهار / إخفاء"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+            >
+              إظهار
+            </button>
+          </div>
+          <p id="loginErrorMsg" class="hidden text-xs font-bold text-red-600 mt-1.5 flex items-center gap-1">
+            <span>⚠️ الرقم السري غير صحيح، يرجى المحاولة مرة أخرى.</span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('loginModal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            إلغاء
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0d7a6f] hover:bg-[#095c53] text-white text-xs sm:text-sm font-bold btn-teal-shadow transition cursor-pointer">
+            تأكيد الدخول
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. نافذة إضافة موظف جديد -->
+  <div id="addEmployeeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 modal-animate">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0d7a6f] text-white flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">إضافة موظف جديد</h3>
+            <p class="text-xs text-slate-500">أدخل بيانات الموظف ورصيده السنوي من الإجازات</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('addEmployeeModal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="addEmployeeForm" onsubmit="submitAddEmployee(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الكامل للموظف <span class="text-red-500">*</span></label>
+          <input
+            id="empNameInput"
+            type="text"
+            required
+            placeholder="مثال: سالم عمر المبروك"
+            class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-4 py-2.5 text-sm outline-none transition"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم الموظف (#)</label>
+            <input
+              id="empNumberInput"
+              type="number"
+              min="1"
+              required
+              class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-3.5 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">الرصيد الإجمالي (يوم)</label>
+            <input
+              id="empTotalInput"
+              type="number"
+              min="1"
+              max="365"
+              value="30"
+              required
+              class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-3.5 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">الإجازات المأخوذة مسبقاً</label>
+            <input
+              id="empTakenInput"
+              type="number"
+              min="0"
+              value="0"
+              required
+              class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-3.5 py-2.5 text-sm outline-none transition"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">لون الأيقونة</label>
+            <select
+              id="empColorInput"
+              class="w-full rounded-xl border border-slate-200 focus:border-[#0d7a6f] focus:ring-2 focus:ring-[#0d7a6f]/20 px-3 py-2.5 text-sm outline-none bg-white transition"
+            >
+              <option value="#f97316">برتقالي</option>
+              <option value="#6366f1">بنفسجي نيلي</option>
+              <option value="#3b82f6">أزرق</option>
+              <option value="#0d7a6f">زمردي غامق</option>
+              <option value="#10b981">أخضر</option>
+              <option value="#ec4899">وردي</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="addEmpError" class="hidden text-xs font-bold text-red-600"></p>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('addEmployeeModal')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            إلغاء
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0d7a6f] hover:bg-[#095c53] text-white text-xs sm:text-sm font-bold btn-teal-shadow transition cursor-pointer">
+            حفظ وإضافة الموظف
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. نافذة إدارة إجازات الموظف (تسجيل إجازة / تعديل الرصيد / سجل الإجازات) -->
+  <div id="manageLeaveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 modal-animate max-h-[90vh] overflow-y-auto custom-scrollbar">
+      
+      <!-- رأس النافذة -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div id="modalEmpAvatar" class="w-11 h-11 rounded-xl text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+            أ
+          </div>
+          <div>
+            <h3 id="modalEmpName" class="text-base sm:text-lg font-extrabold text-slate-800">اسم الموظف</h3>
+            <p id="modalEmpSubtitle" class="text-xs text-slate-500">رقم الموظف: #1</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('manageLeaveModal')" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ملخص أرصدة الموظف داخل النافذة -->
+      <div class="grid grid-cols-3 gap-2.5 my-4 text-center">
+        <div class="bg-blue-50/70 rounded-xl p-2.5 border border-blue-100">
+          <span class="block text-[11px] font-bold text-blue-600">الرصيد الإجمالي</span>
+          <span id="modalEmpTotal" class="text-lg font-extrabold text-blue-800">30 يوم</span>
+        </div>
+        <div class="bg-orange-50/70 rounded-xl p-2.5 border border-orange-100">
+          <span class="block text-[11px] font-bold text-orange-600">المأخوذة</span>
+          <span id="modalEmpTaken" class="text-lg font-extrabold text-orange-800">8 يوم</span>
+        </div>
+        <div class="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-100">
+          <span class="block text-[11px] font-bold text-emerald-600">المتبقي</span>
+          <span id="modalEmpRemaining" class="text-lg font-extrabold text-emerald-800">22 يوم</span>
+        </div>
+      </div>
+
+      <!-- قسم تسجيل إجازة جديدة (يظهر للمدير فقط) -->
+      <div id="adminLeaveFormSection" class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 mb-4">
+        <h4 class="text-xs font-extrabold text-slate-700 mb-3 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#0d7a6f]"></span>
+          تسجيل إجازة جديدة / خصم من الرصيد
+        </h4>
+        <form onsubmit="submitNewLeave(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">عدد الأيام</label>
+              <input
+                id="leaveDaysInput"
+                type="number"
+                min="1"
+                value="1"
+                required
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#0d7a6f]"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">نوع الإجازة</label>
+              <select id="leaveTypeInput" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-[#0d7a6f]">
+                <option value="إجازة سنوية">إجازة سنوية</option>
+                <option value="إجازة طارئة">إجازة طارئة</option>
+                <option value="إجازة مرضية">إجازة مرضية</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">التاريخ</label>
+              <input
+                id="leaveDateInput"
+                type="date"
+                required
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#0d7a6f]"
+              />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <input
+              id="leaveNoteInput"
+              type="text"
+              placeholder="ملاحظة اختيارية (مثال: سفر عائلي)..."
+              class="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#0d7a6f]"
+            />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#0d7a6f] hover:bg-[#095c53] text-white text-xs font-bold transition shrink-0 cursor-pointer">
+              + تسجيل الإجازة
+            </button>
+          </div>
+          <p id="leaveFormError" class="hidden text-xs font-bold text-red-600"></p>
+        </form>
+
+        <!-- تعديل الرصيد الإجمالي للموظف -->
+        <div class="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-600">تعديل الرصيد السنوي الإجمالي:</span>
+          <div class="flex items-center gap-1.5">
+            <input id="editTotalBalanceInput" type="number" min="1" max="365" class="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-center outline-none focus:border-[#0d7a6f]" />
+            <button type="button" onclick="updateEmployeeTotalBalance()" class="px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
+              تحديث
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- سجل الإجازات المسجلة للموظف -->
+      <div>
+        <h4 class="text-xs font-extrabold text-slate-700 mb-2.5">سجل الإجازات المسجلة</h4>
+        <div id="employeeLeaveHistoryList" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar">
+          <!-- يملأ ديناميكياً -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 4. نافذة تأكيد حذف موظف -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 modal-animate text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-1">حذف سجل الموظف</h3>
+      <p id="deleteConfirmText" class="text-xs sm:text-sm text-slate-500 mb-5">
+        هل أنت متأكد من حذف هذا الموظف؟ لا يمكن التراجع عن هذا الإجراء.
+      </p>
+      <div class="flex items-center justify-center gap-2.5">
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+          إلغاء
+        </button>
+        <button type="button" onclick="confirmDeleteEmployee()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+          نعم، احذف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق (Toast Notification) -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== البرمجة والتفاعل مع المزامنة السحابية (Firebase Firestore) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // إعدادات الاتصال السحابي
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ghadames-leaves-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    // الرقم السري المطلوب لدخول المدير
+    const ADMIN_PASSWORD = 'a123';
+    const SESSION_ADMIN_KEY = 'ghadames_leaves_is_admin_v1';
+
+    // البيانات الأولية المطابقة تماماً للمطلوب (5 موظفين | 123 رصيد | 47 مأخوذة | 76 متبقي)
+    const DEFAULT_EMPLOYEES = [
+      {
+        id: 1,
+        name: 'أحمد محمد العتيبي',
+        total: 30,
+        taken: 8,
+        color: '#f97316',
+        history: [
+          { id: 101, days: 5, type: 'إجازة سنوية', date: '2026-08-14', note: 'إجازة صيفية' },
+          { id: 102, days: 3, type: 'إجازة طارئة', date: '2026-11-02', note: 'ظروف عائلية' }
+        ]
+      },
+      {
+        id: 2,
+        name: 'سارة خالد العلي',
+        total: 21,
+        taken: 5,
+        color: '#6366f1',
+        history: [
+          { id: 201, days: 5, type: 'إجازة سنوية', date: '2026-09-20', note: 'إجازة اعتيادية' }
+        ]
+      },
+      {
+        id: 3,
+        name: 'عبدالله فهد السالم',
+        total: 24,
+        taken: 18,
+        color: '#3b82f6',
+        history: [
+          { id: 301, days: 12, type: 'إجازة سنوية', date: '2026-07-01', note: 'إجازة سنوية' },
+          { id: 302, days: 6, type: 'إجازة مرضية', date: '2026-10-18', note: 'مراجعة طبية' }
+        ]
+      },
+      {
+        id: 4,
+        name: 'فاطمة ناصر القحطاني',
+        total: 24,
+        taken: 8,
+        color: '#14b8a6',
+        history: [
+          { id: 401, days: 8, type: 'إجازة سنوية', date: '2026-08-05', note: 'إجازة سنوية' }
+        ]
+      },
+      {
+        id: 5,
+        name: 'محمد سعد الدوسري',
+        total: 24,
+        taken: 8,
+        color: '#10b981',
+        history: [
+          { id: 501, days: 8, type: 'إجازة سنوية', date: '2026-10-10', note: 'إجازة سنوية' }
+        ]
+      }
+    ];
+
+    // حالة التطبيق المشتركة
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let employees = [];
+    let isAdmin = false;
+    let activeEmployeeId = null;
+    let employeeIdToDelete = null;
+    let unsubscribeSnapshot = null;
+
+    // مسار المجموعة العامة المشتركة بين جميع الموظفين والمتصفحات
+    function getEmployeesCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'ghadames_employees');
+    }
+
+    function getEmployeeDocRef(empId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'ghadames_employees', `emp_${empId}`);
+    }
+
+    // تحديث مؤشر حالة الاتصال السحابي
+    function setSyncStatus(state, message) {
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      if (!dot || !text) return;
+
+      text.textContent = message;
+      dot.className = 'w-2.5 h-2.5 rounded-full animate-pulse';
+      if (state === 'synced') {
+        dot.classList.add('bg-emerald-500');
+      } else if (state === 'error') {
+        dot.classList.add('bg-red-500');
+      } else {
+        dot.classList.add('bg-amber-400');
+      }
+    }
+
+    // تحديث وقت آخر تحديث بصيغة YYYY/MM/DD HH:MM
+    function updateTimestamp() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const formatted = `${yyyy}/${mm}/${dd} ${hh}:${min}`;
+      const el = document.getElementById('lastUpdatedText');
+      if (el) el.textContent = `آخر تحديث: ${formatted}`;
+    }
+
+    // تهيئة Firebase والمصادقة والمزامنة الفورية
+    async function initCloudSync() {
+      try {
+        isAdmin = sessionStorage.getItem(SESSION_ADMIN_KEY) === 'true';
+        renderHeaderControls();
+
+        if (!firebaseConfig) {
+          throw new Error('إعدادات قاعدة البيانات السحابية غير متوفرة');
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // المصادقة أولاً قبل أي استعلام Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+
+        if (!currentUser) {
+          throw new Error('فشلت المصادقة السحابية');
+        }
+
+        // التحقق من وجود بيانات أولية، وإضافتها مرة واحدة فقط إذا كانت المجموعة فارغة
+        const colRef = getEmployeesCollectionRef();
+        const initialSnap = await getDocs(colRef);
+        if (initialSnap.empty) {
+          for (const emp of DEFAULT_EMPLOYEES) {
+            await setDoc(getEmployeeDocRef(emp.id), emp);
+          }
+        }
+
+        // الاستماع الفوري لجميع التغييرات في الوقت الفعلي (Real-time onSnapshot)
+        startRealtimeListener();
+      } catch (err) {
+        console.error('خطأ في تهيئة المزامنة السحابية:', err);
+        setSyncStatus('error', 'تعذر الاتصال السحابي - يتم عرض البيانات الافتراضية');
+        if (employees.length === 0) {
+          employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+          renderAll();
+        }
+      }
+    }
+
+    function startRealtimeListener() {
+      if (!currentUser || !db) return;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+      }
+
+      const colRef = getEmployeesCollectionRef();
+      unsubscribeSnapshot = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && typeof data.id !== 'undefined') {
+              list.push({
+                id: Number(data.id),
+                name: data.name || '',
+                total: Number(data.total) || 0,
+                taken: Number(data.taken) || 0,
+                color: data.color || '#0d7a6f',
+                history: Array.isArray(data.history) ? data.history : []
+              });
+            }
+          });
+
+          // ترتيب الموظفين تصاعدياً حسب رقم الموظف في الذاكرة
+          list.sort((a, b) => a.id - b.id);
+          employees = list;
+
+          setSyncStatus('synced', 'البيانات محدثة (متزامنة سحابياً)');
+          updateTimestamp();
+          renderAll();
+
+          // تحديث نافذة تفاصيل الموظف المفتوحة تلقائياً إذا تغيرت بياناته من جهاز آخر
+          if (activeEmployeeId !== null) {
+            const updatedEmp = employees.find((e) => e.id === activeEmployeeId);
+            const modalEl = document.getElementById('manageLeaveModal');
+            if (updatedEmp && modalEl && !modalEl.classList.contains('hidden')) {
+              refreshManageModalContent(updatedEmp);
+            }
+          }
+        },
+        (error) => {
+          console.error('خطأ في المزامنة الفورية:', error);
+          setSyncStatus('error', 'انقطع الاتصال الفوري، جاري إعادة المحاولة...');
+        }
+      );
+    }
+
+    // ==================== إدارة وضع المدير (a123) ====================
+
+    function renderHeaderControls() {
+      const container = document.getElementById('headerControls');
+      if (isAdmin) {
+        container.innerHTML = `
+          <button
+            type="button"
+            onclick="openAddEmployeeModal()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0d7a6f] hover:bg-[#095c53] text-white text-sm font-bold btn-teal-shadow transition active:scale-95 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>إضافة موظف جديد</span>
+          </button>
+
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+            <span>وضع المدير</span>
+            <button
+              type="button"
+              onclick="logoutAdmin()"
+              class="mr-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200/80 text-xs font-bold transition cursor-pointer"
+            >
+              خروج
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button
+            type="button"
+            onclick="openLoginModal()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0d7a6f] hover:bg-[#095c53] text-white text-sm font-bold btn-teal-shadow transition active:scale-95 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0110 0v4"></path>
+            </svg>
+            <span>دخول المدير</span>
+          </button>
+
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs sm:text-sm font-bold">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>وضع العرض للموظفين</span>
+          </div>
+        `;
+      }
+    }
+
+    function openLoginModal() {
+      const input = document.getElementById('adminPasswordInput');
+      const err = document.getElementById('loginErrorMsg');
+      input.value = '';
+      input.type = 'password';
+      err.classList.add('hidden');
+      openModal('loginModal');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('adminPasswordInput');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function submitAdminLogin(event) {
+      event.preventDefault();
+      const inputVal = document.getElementById('adminPasswordInput').value.trim();
+      const err = document.getElementById('loginErrorMsg');
+
+      if (inputVal === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem(SESSION_ADMIN_KEY, 'true');
+        closeModal('loginModal');
+        renderHeaderControls();
+        renderTable();
+        showToast('تم تفعيل وضع المدير بنجاح', 'success');
+      } else {
+        err.classList.remove('hidden');
+        document.getElementById('adminPasswordInput').focus();
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem(SESSION_ADMIN_KEY);
+      renderHeaderControls();
+      renderTable();
+      showToast('تم تسجيل الخروج من وضع المدير', 'info');
+    }
+
+    // ==================== تحديث الإحصائيات والجدول ====================
+
+    function renderAll() {
+      updateKPIs();
+      renderTable();
+    }
+
+    function updateKPIs() {
+      const totalEmp = employees.length;
+      const totalBalance = employees.reduce((sum, emp) => sum + Number(emp.total || 0), 0);
+      const totalTaken = employees.reduce((sum, emp) => sum + Number(emp.taken || 0), 0);
+      const totalRemaining = Math.max(0, totalBalance - totalTaken);
+
+      document.getElementById('kpiTotalEmployees').textContent = totalEmp;
+      document.getElementById('kpiTotalBalance').textContent = totalBalance;
+      document.getElementById('kpiTakenDays').textContent = totalTaken;
+      document.getElementById('kpiRemainingDays').textContent = totalRemaining;
+      document.getElementById('employeeCountBadge').textContent = `${totalEmp} موظف`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('employeesTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      const filtered = employees.filter((emp) => {
+        const matchName = emp.name.toLowerCase().includes(query);
+        const matchId = String(emp.id).includes(query) || `#${emp.id}`.includes(query);
+        return matchName || matchId;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = filtered
+        .map((emp) => {
+          const total = Number(emp.total) || 0;
+          const taken = Number(emp.taken) || 0;
+          const remaining = Math.max(0, total - taken);
+          const percentage = total > 0 ? Math.min(100, Math.round((taken / total) * 100)) : 0;
+          const initial = emp.name.trim().charAt(0) || 'م';
+
+          // تحديد ألوان الرصيد المتبقي وشريط التقدم والحالة:
+          // متاح (<= 50%) بالأخضر، متوسط (> 50%) بالبرتقالي، مرتفع (>= 85%) بالأحمر
+          let remainingBadgeClass = 'bg-[#ecfdf5] text-[#059669]';
+          let progressBarColor = 'bg-[#10b981]';
+          let statusBadgeClass = 'bg-[#ecfdf5] text-[#059669]';
+          let statusDotColor = 'bg-[#10b981]';
+          let statusLabel = 'متاح';
+
+          if (percentage >= 85 || remaining === 0) {
+            remainingBadgeClass = 'bg-[#fef2f2] text-[#dc2626]';
+            progressBarColor = 'bg-[#ef4444]';
+            statusBadgeClass = 'bg-[#fef2f2] text-[#dc2626]';
+            statusDotColor = 'bg-[#ef4444]';
+            statusLabel = 'مرتفع';
+          } else if (percentage > 50) {
+            remainingBadgeClass = 'bg-[#fffbeb] text-[#d97706]';
+            progressBarColor = 'bg-[#f59e0b]';
+            statusBadgeClass = 'bg-[#fffbeb] text-[#d97706]';
+            statusDotColor = 'bg-[#f59e0b]';
+            statusLabel = 'متوسط';
+          }
+
+          const actionsHtml = isAdmin
+            ? `
+              <div class="inline-flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onclick="openManageLeaveModal(${emp.id})"
+                  title="تسجيل إجازة / تعديل الرصيد"
+                  class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-300 text-slate-600 hover:text-[#0d7a6f] flex items-center justify-center transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                    <path d="M9 15l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="openDeleteModal(${emp.id})"
+                  title="حذف الموظف"
+                  class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 text-slate-500 hover:text-red-600 flex items-center justify-center transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            `
+            : `
+              <div class="inline-flex items-center justify-center">
+                <button
+                  type="button"
+                  onclick="openManageLeaveModal(${emp.id})"
+                  title="عرض تفاصيل الإجازات"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <span>التفاصيل</span>
+                </button>
+              </div>
+            `;
+
+          return `
+            <tr class="hover:bg-slate-50/75 transition">
+              <td class="py-4 px-6">
+                <div class="flex items-center gap-3.5">
+                  <div
+                    style="background-color: ${emp.color || '#0d7a6f'}"
+                    class="w-11 h-11 rounded-2xl text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-xs"
+                  >
+                    ${initial}
+                  </div>
+                  <div>
+                    <div class="font-extrabold text-slate-800 text-sm sm:text-[15px]">${escapeHtml(emp.name)}</div>
+                    <div class="text-xs text-slate-400 font-medium mt-0.5">رقم الموظف: #${emp.id}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-4 px-4 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-xl bg-[#eff6ff] text-[#2563eb] font-bold text-xs sm:text-sm">
+                  ${total} يوم
+                </span>
+              </td>
+
+              <td class="py-4 px-4 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-xl bg-[#fff7ed] text-[#ea580c] font-bold text-xs sm:text-sm">
+                  ${taken} يوم
+                </span>
+              </td>
+
+              <td class="py-4 px-4 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-xl ${remainingBadgeClass} font-bold text-xs sm:text-sm">
+                  ${remaining} يوم
+                </span>
+              </td>
+
+              <td class="py-4 px-5">
+                <div class="w-36 mx-auto">
+                  <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                    <span class="text-slate-400">المستخدم</span>
+                    <span class="text-slate-700" dir="ltr">${percentage}%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      class="h-full ${progressBarColor} rounded-full transition-all duration-500"
+                      style="width: ${percentage}%"
+                    ></div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-4 px-4 text-center">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${statusBadgeClass} text-xs font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full ${statusDotColor}"></span>
+                  <span>${statusLabel}</span>
+                </span>
+              </td>
+
+              <td class="py-4 px-6 text-center">
+                ${actionsHtml}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // ==================== إضافة موظف جديد (حفظ سحابي) ====================
+
+    function openAddEmployeeModal() {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      const nextId = employees.length > 0 ? Math.max(...employees.map((e) => e.id)) + 1 : 1;
+      document.getElementById('empNameInput').value = '';
+      document.getElementById('empNumberInput').value = nextId;
+      document.getElementById('empTotalInput').value = 30;
+      document.getElementById('empTakenInput').value = 0;
+      document.getElementById('addEmpError').classList.add('hidden');
+      openModal('addEmployeeModal');
+      setTimeout(() => document.getElementById('empNameInput').focus(), 100);
+    }
+
+    async function submitAddEmployee(event) {
+      event.preventDefault();
+      if (!isAdmin || !currentUser || !db) return;
+
+      const name = document.getElementById('empNameInput').value.trim();
+      const id = parseInt(document.getElementById('empNumberInput').value, 10);
+      const total = parseInt(document.getElementById('empTotalInput').value, 10);
+      const taken = parseInt(document.getElementById('empTakenInput').value, 10);
+      const color = document.getElementById('empColorInput').value;
+      const errEl = document.getElementById('addEmpError');
+
+      if (!name) {
+        errEl.textContent = 'يرجى إدخال اسم الموظف.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (employees.some((e) => e.id === id)) {
+        errEl.textContent = `رقم الموظف #${id} مستخدم بالفعل، اختر رقماً آخر.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (taken > total) {
+        errEl.textContent = 'لا يمكن أن تكون الإجازات المأخوذة أكبر من الرصيد الإجمالي.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const initialHistory =
+        taken > 0
+          ? [
+              {
+                id: Date.now(),
+                days: taken,
+                type: 'رصيد سابق',
+                date: new Date().toISOString().split('T')[0],
+                note: 'رصيد مأخوذ عند الإضافة'
+              }
+            ]
+          : [];
+
+      const newEmp = {
+        id,
+        name,
+        total,
+        taken,
+        color,
+        history: initialHistory
+      };
+
+      try {
+        await setDoc(getEmployeeDocRef(id), newEmp);
+        closeModal('addEmployeeModal');
+        showToast(`تمت إضافة الموظف "${name}" ومزامنته للجميع`, 'success');
+      } catch (err) {
+        console.error('خطأ أثناء إضافة الموظف:', err);
+        errEl.textContent = 'حدث خطأ أثناء الحفظ السحابي، يرجى المحاولة مرة أخرى.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // ==================== إدارة إجازات الموظف (تحديث سحابي) ====================
+
+    function openManageLeaveModal(empId) {
+      const emp = employees.find((e) => e.id === empId);
+      if (!emp) return;
+
+      activeEmployeeId = empId;
+
+      const avatar = document.getElementById('modalEmpAvatar');
+      avatar.textContent = emp.name.trim().charAt(0) || 'م';
+      avatar.style.backgroundColor = emp.color || '#0d7a6f';
+
+      document.getElementById('modalEmpName').textContent = emp.name;
+      document.getElementById('modalEmpSubtitle').textContent = `رقم الموظف: #${emp.id}`;
+
+      const adminSection = document.getElementById('adminLeaveFormSection');
+      if (isAdmin) {
+        adminSection.classList.remove('hidden');
+        document.getElementById('leaveDaysInput').value = 1;
+        document.getElementById('leaveDateInput').value = new Date().toISOString().split('T')[0];
+        document.getElementById('leaveNoteInput').value = '';
+        document.getElementById('leaveFormError').classList.add('hidden');
+        document.getElementById('editTotalBalanceInput').value = emp.total;
+      } else {
+        adminSection.classList.add('hidden');
+      }
+
+      refreshManageModalContent(emp);
+      openModal('manageLeaveModal');
+    }
+
+    function refreshManageModalContent(emp) {
+      const remaining = Math.max(0, emp.total - emp.taken);
+      document.getElementById('modalEmpTotal').textContent = `${emp.total} يوم`;
+      document.getElementById('modalEmpTaken').textContent = `${emp.taken} يوم`;
+      document.getElementById('modalEmpRemaining').textContent = `${remaining} يوم`;
+
+      const listEl = document.getElementById('employeeLeaveHistoryList');
+      const history = emp.history || [];
+
+      if (history.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">
+            لا توجد إجازات مسجلة بالتفصيل لهذا الموظف
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = history
+        .slice()
+        .reverse()
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+            <div>
+              <div class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 font-extrabold">${item.days} يوم</span>
+                <span>${escapeHtml(item.type)}</span>
+              </div>
+              <div class="text-slate-400 mt-1">
+                <span>${item.date}</span>
+                ${item.note ? ` • <span>${escapeHtml(item.note)}</span>` : ''}
+              </div>
+            </div>
+            ${
+              isAdmin
+                ? `
+              <button
+                type="button"
+                onclick="deleteLeaveRecord(${emp.id}, ${item.id})"
+                title="حذف هذه الإجازة وإرجاع الرصيد"
+                class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            `
+                : ''
+            }
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function submitNewLeave(event) {
+      event.preventDefault();
+      if (!isAdmin || activeEmployeeId === null || !currentUser || !db) return;
+
+      const emp = employees.find((e) => e.id === activeEmployeeId);
+      if (!emp) return;
+
+      const days = parseInt(document.getElementById('leaveDaysInput').value, 10);
+      const type = document.getElementById('leaveTypeInput').value;
+      const date = document.getElementById('leaveDateInput').value;
+      const note = document.getElementById('leaveNoteInput').value.trim();
+      const errEl = document.getElementById('leaveFormError');
+
+      const remaining = emp.total - emp.taken;
+      if (days <= 0) {
+        errEl.textContent = 'يجب أن يكون عدد الأيام 1 على الأقل.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (days > remaining) {
+        errEl.textContent = `الرصيد المتبقي للموظف (${remaining} يوم) لا يكفي لخصم ${days} يوم.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const updatedTaken = emp.taken + days;
+      const updatedHistory = Array.isArray(emp.history) ? [...emp.history] : [];
+      updatedHistory.push({
+        id: Date.now(),
+        days,
+        type,
+        date,
+        note
+      });
+
+      try {
+        await updateDoc(getEmployeeDocRef(emp.id), {
+          taken: updatedTaken,
+          history: updatedHistory
+        });
+        document.getElementById('leaveNoteInput').value = '';
+        showToast(`تم تسجيل ${days} يوم إجازة للموظف ${emp.name} وتحديث الرصيد للجميع`, 'success');
+      } catch (err) {
+        console.error('خطأ أثناء تسجيل الإجازة:', err);
+        errEl.textContent = 'تعذر حفظ الإجازة سحابياً، حاول مرة أخرى.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function deleteLeaveRecord(empId, recordId) {
+      if (!isAdmin || !currentUser || !db) return;
+      const emp = employees.find((e) => e.id === empId);
+      if (!emp || !Array.isArray(emp.history)) return;
+
+      const recordIndex = emp.history.findIndex((r) => r.id === recordId);
+      if (recordIndex === -1) return;
+
+      const removed = emp.history[recordIndex];
+      const updatedTaken = Math.max(0, emp.taken - Number(removed.days || 0));
+      const updatedHistory = emp.history.filter((_, idx) => idx !== recordIndex);
+
+      try {
+        await updateDoc(getEmployeeDocRef(emp.id), {
+          taken: updatedTaken,
+          history: updatedHistory
+        });
+        showToast('تم إلغاء الإجازة واسترجاع الرصيد للموظف', 'info');
+      } catch (err) {
+        console.error('خطأ أثناء حذف سجل الإجازة:', err);
+        showToast('تعذر حذف سجل الإجازة سحابياً', 'error');
+      }
+    }
+
+    async function updateEmployeeTotalBalance() {
+      if (!isAdmin || activeEmployeeId === null || !currentUser || !db) return;
+      const emp = employees.find((e) => e.id === activeEmployeeId);
+      if (!emp) return;
+
+      const newTotal = parseInt(document.getElementById('editTotalBalanceInput').value, 10);
+      const errEl = document.getElementById('leaveFormError');
+
+      if (isNaN(newTotal) || newTotal < emp.taken) {
+        errEl.textContent = `لا يمكن تقليل الرصيد الإجمالي عن الإجازات المأخوذة بالفعل (${emp.taken} يوم).`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      try {
+        await updateDoc(getEmployeeDocRef(emp.id), {
+          total: newTotal
+        });
+        showToast('تم تحديث الرصيد الإجمالي بنجاح', 'success');
+      } catch (err) {
+        console.error('خطأ أثناء تحديث الرصيد الإجمالي:', err);
+        errEl.textContent = 'تعذر تحديث الرصيد سحابياً، حاول مرة أخرى.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    // ==================== حذف موظف (حذف سحابي) ====================
+
+    function openDeleteModal(empId) {
+      if (!isAdmin) {
+        openLoginModal();
+        return;
+      }
+      const emp = employees.find((e) => e.id === empId);
+      if (!emp) return;
+
+      employeeIdToDelete = empId;
+      document.getElementById('deleteConfirmText').textContent = `هل أنت متأكد من حذف الموظف "${emp.name}" (#${emp.id}) من سجل فرع غدامس؟`;
+      openModal('deleteConfirmModal');
+    }
+
+    async function confirmDeleteEmployee() {
+      if (!isAdmin || employeeIdToDelete === null || !currentUser || !db) return;
+      const emp = employees.find((e) => e.id === employeeIdToDelete);
+      const targetId = employeeIdToDelete;
+
+      try {
+        await deleteDoc(getEmployeeDocRef(targetId));
+        closeModal('deleteConfirmModal');
+        showToast(`تم حذف الموظف "${emp ? emp.name : ''}"`, 'info');
+        employeeIdToDelete = null;
+      } catch (err) {
+        console.error('خطأ أثناء حذف الموظف:', err);
+        showToast('تعذر حذف الموظف من قاعدة البيانات', 'error');
+      }
+    }
+
+    // ==================== زر التحديث والنوافذ والإشعارات ====================
+
+    function handleRefresh() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.remove('animate-spin-once');
+      void icon.offsetWidth;
+      icon.classList.add('animate-spin-once');
+
+      if (currentUser && db) {
+        startRealtimeListener();
+      }
+      updateTimestamp();
+      renderAll();
+      showToast('تمت مزامنة البيانات السحابية بنجاح', 'success');
+    }
+
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (modalId === 'manageLeaveModal') {
+        activeEmployeeId = null;
+      }
+    }
+
+    window.addEventListener('click', (e) => {
+      ['loginModal', 'addEmployeeModal', 'manageLeaveModal', 'deleteConfirmModal'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (e.target === el) closeModal(id);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['loginModal', 'addEmployeeModal', 'manageLeaveModal', 'deleteConfirmModal'].forEach(closeModal);
+      }
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-slate-800 text-white border-r-4 border-emerald-400',
+        error: 'bg-red-600 text-white border-r-4 border-red-200',
+        info: 'bg-slate-800 text-white border-r-4 border-teal-400'
+      };
+
+      toast.className = `${styles[type] || styles.success} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ربط الدوال المستدعاة من عناصر HTML بالنطاق العام window لأن السكربت من نوع module
+    window.openLoginModal = openLoginModal;
+    window.togglePasswordVisibility = togglePasswordVisibility;
+    window.submitAdminLogin = submitAdminLogin;
+    window.logoutAdmin = logoutAdmin;
+    window.openAddEmployeeModal = openAddEmployeeModal;
+    window.submitAddEmployee = submitAddEmployee;
+    window.openManageLeaveModal = openManageLeaveModal;
+    window.submitNewLeave = submitNewLeave;
+    window.deleteLeaveRecord = deleteLeaveRecord;
+    window.updateEmployeeTotalBalance = updateEmployeeTotalBalance;
+    window.openDeleteModal = openDeleteModal;
+    window.confirmDeleteEmployee = confirmDeleteEmployee;
+    window.handleRefresh = handleRefresh;
+    window.closeModal = closeModal;
+    window.renderTable = renderTable;
+
+    // بدء التشغيل والمزامنة السحابية عند جاهزية الصفحة
+    window.addEventListener('DOMContentLoaded', initCloudSync);
+  </script>
+</body>
+</html>
